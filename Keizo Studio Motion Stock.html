@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ҝ  乇  |  乙  ㄖ Stock Motion Studio v2</title>
+<meta name="description" content="Studio motion graphic di browser: tempel kode animasi Canvas 2D, preview ringan, render MP4 hingga 4K dan 40 Mbps+ CBR untuk Adobe Stock dan Shutterstock, lengkap dengan antrean, backup JSON, dan CSV metadata.">
+<style>
+:root{
+  --bg:#0a0912;
+  --card:rgba(23,21,38,.90);
+  --card-solid:#171526;
+  --ink:#f1effc;
+  --mute:#aaa6c6;
+  --acc:#9d8bff;
+  --acc2:#4fd8e6;
+  --line:#383354;
+  --warn:#f59e0b;
+  --warn-bg:rgba(245,158,11,.13);
+  --ok:#2dd4bf;
+  --ok-bg:rgba(45,212,191,.12);
+  --err:#fb7185;
+  --err-bg:rgba(251,113,133,.12);
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--ink);
+  font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse 70% 40% at 0% 0%,rgba(140,100,255,.36),transparent),
+    radial-gradient(ellipse 70% 40% at 100% 0%,rgba(0,205,225,.24),transparent),
+    linear-gradient(rgba(157,139,255,.065) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(157,139,255,.065) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,32px 32px,32px 32px;
+  background-attachment:fixed;
+}
+main{max-width:42rem;margin:auto;padding:16px 14px 44px}
+header{text-align:center;margin:6px 0 16px}
+h1{font-size:2rem;margin:0;white-space:pre-wrap;text-shadow:0 0 18px var(--acc);letter-spacing:.04em}
+header p{margin:4px 0 0;color:var(--mute);letter-spacing:.14em;font-size:.82rem;text-transform:uppercase}
+.ver{
+  display:inline-block;
+  margin-left:6px;
+  padding:1px 7px;
+  border-radius:999px;
+  font-size:.68rem;
+  letter-spacing:.06em;
+  background:rgba(79,216,230,.15);
+  border:1px solid rgba(79,216,230,.4);
+  color:var(--acc2);
+  vertical-align:middle;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:12px;
+  box-shadow:0 6px 24px rgba(0,0,0,.28);
+}
+.card > h2, summary{
+  font-size:.86rem;
+  font-weight:700;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--acc2);
+  margin:0 0 10px;
+}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;margin:0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'▾';color:var(--mute);font-size:.95rem;transition:transform .2s}
+details[open] > summary{margin-bottom:10px}
+details:not([open]) > summary::after{transform:rotate(-90deg)}
+
+.canvas-wrap{position:relative;display:flex;justify-content:center;align-items:center;background:#05050a;border-radius:8px;padding:6px;border:1px solid var(--line)}
+canvas{display:block;max-width:100%;max-height:52vh;margin:0 auto;background:#000;border-radius:6px;box-shadow:0 0 32px rgba(157,139,255,.32)}
+.badge-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;font-size:.76rem;color:var(--mute)}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 8px;border-radius:999px;
+  background:rgba(157,139,255,.13);border:1px solid rgba(157,139,255,.35);
+  color:#dcd7ff;font-size:.74rem;
+}
+.pill.ok{background:var(--ok-bg);border-color:rgba(45,212,191,.4);color:#99f6e4}
+.pill.warn{background:var(--warn-bg);border-color:rgba(245,158,11,.45);color:#fde68a}
+
+.row{display:flex;gap:8px;margin:9px 0;align-items:flex-end}
+.row.wrap{flex-wrap:wrap}
+.row.center{align-items:center}
+.row > *{flex:1;min-width:0}
+.row > .auto{flex:0 0 auto;width:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}
+@media (max-width:560px){
+  .grid3{grid-template-columns:1fr 1fr}
+}
+@media (max-width:400px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+
+label{display:block;font-size:.78rem;color:var(--mute);margin-bottom:6px}
+label:last-child{margin-bottom:0}
+label.inline{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer;color:var(--ink);font-size:.81rem}
+label.inline input[type="checkbox"]{width:auto;margin:0;accent-color:var(--acc2);transform:scale(1.1);flex-shrink:0}
+
+input,select,textarea,button{
+  font:inherit;
+  font-size:.89rem;
+  color:var(--ink);
+  background-color:rgba(14,12,24,.90);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  width:100%;
+  margin-top:3px;
+}
+input:focus,select:focus,textarea:focus,button:focus-visible{
+  outline:2px solid rgba(79,216,230,.55);
+  outline-offset:1px;
+}
+input[type="range"]{
+  padding:0;margin-top:6px;background:transparent;border:0;accent-color:var(--acc);cursor:pointer;
+}
+textarea{
+  height:14.5rem;
+  font:12.5px/1.48 ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space:pre;
+  tab-size:2;
+  resize:vertical;
+}
+button{font-weight:600;cursor:pointer;transition:filter .15s,border-color .15s}
+button:hover:not(:disabled){border-color:var(--acc);filter:brightness(1.08)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.main,.btn{
+  background:linear-gradient(90deg,#9d8bff,#4fd8e6);
+  border:0;
+  color:#0a0912;
+  font-weight:700;
+}
+button.danger{border-color:rgba(251,113,133,.45);color:#fda4af}
+button.small{padding:6px 10px;font-size:.8rem}
+.btn{
+  display:block;
+  text-align:center;
+  text-decoration:none;
+  padding:10px 12px;
+  border-radius:8px;
+  margin:8px 0;
+}
+.note{
+  font-size:.76rem;
+  line-height:1.42;
+  color:var(--mute);
+  background:rgba(157,139,255,.07);
+  border:1px solid rgba(157,139,255,.22);
+  border-radius:8px;
+  padding:7px 9px;
+  margin-top:8px;
+}
+.note.warn{color:#fde68a;background:var(--warn-bg);border-color:rgba(245,158,11,.42)}
+.note.ok{color:#99f6e4;background:var(--ok-bg);border-color:rgba(45,212,191,.38)}
+.note.err{color:#fecdd3;background:var(--err-bg);border-color:rgba(251,113,133,.45)}
+
+progress{width:100%;height:12px;accent-color:var(--acc2);margin:10px 0 6px}
+#msg{min-height:1.4em;font-size:.85rem;color:#d6d2f5;margin:8px 0 0;word-break:break-word}
+
+.queue-item{
+  display:flex;gap:8px;align-items:center;
+  padding:7px 9px;margin:6px 0;
+  border-radius:8px;border:1px solid var(--line);
+  background:rgba(10,9,18,.55);font-size:.79rem;
+}
+.queue-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.result-card{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px;
+  margin-top:10px;
+  background:rgba(10,9,18,.68);
+}
+.result-card video{
+  display:block;width:100%;max-height:240px;
+  background:#000;border-radius:6px;margin-bottom:8px;
+  border:1px solid rgba(157,139,255,.25);
+}
+.result-meta{font-size:.8rem;color:var(--ink);margin:0 0 5px;line-height:1.45;word-break:break-word}
+.result-sub{font-size:.76rem;margin:0 0 8px}
+.result-sub.ok{color:#5eead4}
+.result-sub.warn{color:#fcd34d}
+.scrub-read{font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--acc2);min-width:98px;text-align:right;flex:0 0 auto!important}
+.slider-head{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--mute)}
+.slider-head strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.code-meta{font-size:.73rem;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:4px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#dcd7ff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Ҝ  乇  |  乙  ㄖ</h1>
+  <p>Stock Motion Studio <span class="ver">v2.0</span></p>
+</header>
+
+<section class="card">
+  <div class="canvas-wrap">
+    <canvas id="cv"></canvas>
+  </div>
+  <div class="badge-row">
+    <span class="pill" id="resBadge">Preview: — | Output: —</span>
+    <span class="pill ok" id="loopBadge">Loop mulus</span>
+  </div>
+  <div class="row center" style="margin-top:10px">
+    <button id="playPause" class="auto small" type="button">⏸ Jeda</button>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Posisi waktu preview" style="margin:0">
+    <span class="scrub-read" id="timeRead">0.00 / 15.00 dtk</span>
+  </div>
+  <div class="row wrap center" style="margin:4px 0 0">
+    <button id="jumpStart" class="small" type="button">Awal (0%)</button>
+    <button id="jumpEnd" class="small" type="button">Ujung Loop (99%)</button>
+    <label class="inline" style="justify-content:flex-end;margin:0;flex:1.4">
+      <input type="checkbox" id="previewLow" checked>
+      <span>Preview hemat (maks 960px)</span>
+    </label>
+  </div>
+</section>
+
+<details class="card" open>
+  <summary>Warna, Latar &amp; Variasi</summary>
+  <div class="grid2">
+    <div>
+      <div class="slider-head"><span>Warna (Hue)</span><strong id="hueVal">0°</strong></div>
+      <input type="range" id="hue" min="0" max="360" value="0">
+    </div>
+    <div>
+      <div class="slider-head"><span>Kepekatan (Saturasi)</span><strong id="satVal">100%</strong></div>
+      <input type="range" id="sat" min="50" max="150" value="100">
+    </div>
+  </div>
+  <div class="grid2">
+    <label>Kecepatan
+      <select id="spd">
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="3">3x</option>
+      </select>
+    </label>
+    <label>Latar
+      <select id="bg">
+        <option value="">Asli (dari kode)</option>
+        <option value="#000000">Hitam (#000000)</option>
+        <option value="#00b140">Green screen (#00b140)</option>
+        <option value="#0047bb">Blue screen (#0047bb)</option>
+      </select>
+    </label>
+  </div>
+  <div class="row" style="margin-bottom:0">
+    <button id="acak" type="button">Acak variasi</button>
+    <button id="asli" type="button">Kembali asli</button>
+  </div>
+  <div id="bgNote" class="note" hidden></div>
+  <div class="note warn">⚠️ <strong>Risiko Similar Content:</strong> Tombol <em>Acak variasi</em> hanya menggeser warna, kepekatan, dan kecepatan. Hindari meng-upload banyak variasi warna saja dari satu kode dasar yang sama ke microstock.</div>
+</details>
+
+<details class="card" open>
+  <summary>Spesifikasi Render &amp; Bitrate</summary>
+  <div class="grid3">
+    <label>Ukuran
+      <select id="size">
+        <option value="1920x1080">Lebar 1080p</option>
+        <option value="3840x2160">Lebar 4K</option>
+        <option value="1080x1920">Tegak 1080p</option>
+        <option value="2160x3840">Tegak 4K</option>
+        <option value="1080x1080">Kotak 1080</option>
+        <option value="2160x2160">Kotak 2160</option>
+        <option value="1280x720">720p (uji coba)</option>
+      </select>
+    </label>
+    <label>Durasi (dtk)
+      <select id="dur">
+        <option>5</option>
+        <option>10</option>
+        <option selected>15</option>
+        <option>20</option>
+        <option>30</option>
+      </select>
+    </label>
+    <label>FPS
+      <select id="fps">
+        <option>24</option>
+        <option selected>30</option>
+        <option>60</option>
+      </select>
+    </label>
+  </div>
+  <div class="grid3">
+    <label>Target Bitrate
+      <select id="bitrate">
+        <option value="0" selected>Otomatis (40 HD / 45 4K)</option>
+        <option value="20">20 Mbps (Hemat)</option>
+        <option value="40">40 Mbps (Shutterstock HD)</option>
+        <option value="50">50 Mbps (4K Standar)</option>
+        <option value="60">60 Mbps (Tinggi)</option>
+        <option value="80">80 Mbps (4K Tinggi)</option>
+        <option value="100">100 Mbps (Maks)</option>
+      </select>
+    </label>
+    <label>Mode Bitrate
+      <select id="bitrateMode">
+        <option value="constant" selected>CBR (Stabil → fallback VBR)</option>
+        <option value="variable">VBR (Lebih ringan)</option>
+      </select>
+    </label>
+    <label>Mode Loop
+      <select id="loopMode">
+        <option value="dur" selected>Ikuti durasi (selalu mulus)</option>
+        <option value="siklus">Siklus tetap 10 dtk (lama)</option>
+      </select>
+    </label>
+  </div>
+  <div id="estInfo" class="note"></div>
+  <div id="loopWarn" class="note warn" hidden></div>
+</details>
+
+<details class="card" open>
+  <summary>Koleksi, Riwayat &amp; Backup JSON</summary>
+  <label>Koleksi saya
+    <select id="kol"></select>
+  </label>
+  <div class="row">
+    <input id="nama" placeholder="Nama kode untuk disimpan">
+    <button id="simpan" class="auto" type="button">Simpan</button>
+    <button id="hapus" class="auto danger" type="button">Hapus</button>
+  </div>
+  <label>Riwayat kode (maks 50)
+    <select id="hist"></select>
+  </label>
+  <div class="row wrap" style="margin-bottom:0">
+    <button id="hapusHist" class="small" type="button">Hapus riwayat dipilih</button>
+    <button id="eksporJson" class="small" type="button">Ekspor Backup JSON</button>
+    <button id="imporJsonBtn" class="small" type="button">Impor JSON</button>
+    <input id="imporJson" type="file" accept=".json,application/json" hidden>
+  </div>
+</details>
+
+<details class="card" open>
+  <summary>Kode Animasi Canvas 2D</summary>
+  <label>Parameter tersedia: <code>ctx, t, w, h, d</code>
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+  </label>
+  <div class="code-meta">
+    <span id="codeStats">0 baris</span>
+    <span>Tips: 1 <code>fillRect(0,0,w,h)</code> di awal agar ganti latar jalan</span>
+  </div>
+  <div class="row" style="margin-bottom:0">
+    <button id="run" class="main" type="button">Lihat preview</button>
+    <button id="salin" type="button">Salin kode</button>
+    <button id="reset" type="button">Pakai contoh</button>
+  </div>
+</details>
+
+<section class="card">
+  <h2>Metadata Microstock &amp; Render</h2>
+  <div class="grid2">
+    <label>Judul video / Nama file
+      <input id="judul" placeholder="contoh: digital-file-transfer-loop">
+    </label>
+    <label>Kategori
+      <input id="kategori" list="katList" placeholder="Technology">
+      <datalist id="katList">
+        <option value="Technology"></option>
+        <option value="Abstract"></option>
+        <option value="Backgrounds/Textures"></option>
+        <option value="Business/Finance"></option>
+        <option value="Science"></option>
+        <option value="Communication"></option>
+        <option value="Symbols/Signs"></option>
+        <option value="Objects"></option>
+        <option value="Education"></option>
+        <option value="Transportation"></option>
+        <option value="Nature"></option>
+      </datalist>
+    </label>
+  </div>
+  <label>Deskripsi (opsional — jika kosong pakai judul)
+    <input id="deskripsi" placeholder="Seamless loop vector animation of...">
+  </label>
+  <label>Keywords (pisahkan koma)
+    <input id="keywords" placeholder="file transfer, computer, data sync, cloud, loop, motion graphics">
+  </label>
+  <label class="inline">
+    <input type="checkbox" id="autoSave">
+    <span>Otomatis unduh &amp; bebaskan RAM setelah render selesai (disarankan untuk antrean 4K / RAM 8 GB)</span>
+  </label>
+  <div id="muxerWarn" class="note err" hidden>Library <strong>mp4-muxer</strong> gagal dimuat. Pastikan koneksi internet aktif saat pertama membuka file, atau simpan <code>mp4-muxer.js</code> di folder yang sama.</div>
+  <button id="render" class="main" type="button" style="padding:12px;margin-top:8px">Render video MP4</button>
+  <div class="row">
+    <button id="antre" type="button">Tambah ke antrean</button>
+    <button id="jalan" type="button">Render antrean (0)</button>
+  </div>
+  <div id="daftar"></div>
+  <button id="kosong" class="danger small" type="button" hidden>Kosongkan antrean</button>
+  <progress id="bar" value="0" max="1" hidden></progress>
+  <button id="batal" class="danger" type="button" hidden>Batalkan render</button>
+  <p id="msg" role="status"></p>
+</section>
+
+<section class="card">
+  <h2>Hasil Render &amp; CSV Metadata</h2>
+  <div class="row wrap center" style="margin-top:0">
+    <label style="margin:0;flex:1.4">Format CSV
+      <select id="csvFmt">
+        <option value="shutterstock">Shutterstock Video</option>
+        <option value="adobe">Adobe Stock Video</option>
+      </select>
+    </label>
+    <button id="unduhCsv" class="small" type="button" style="margin-top:18px">Unduh CSV (0)</button>
+    <button id="resetCsv" class="auto small danger" type="button" style="margin-top:18px">Hapus log</button>
+  </div>
+  <div id="csvInfo" class="note" style="margin-top:6px"></div>
+  <div id="hasil"></div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js" onerror="window._muxerErr=true"></script>
+<script>
+const contoh = `// t = detik, w/h = ukuran, d = durasi siklus
+ctx.fillStyle = '#0b1030';
+ctx.fillRect(0, 0, w, h);
+const p = t / d * Math.PI * 2; // loop mulus
+const s = Math.min(w, h);
+for (let i = 0; i < 90; i++) {
+  const a = i * 2.4 + p;
+  const r = s * 0.05 * Math.sqrt(i) + Math.sin(p * 2 + i) * s * 0.02;
+  ctx.fillStyle = 'hsl(' + (200 + i * 1.6) + ',90%,65%)';
+  ctx.beginPath();
+  ctx.arc(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r,
+          s * 0.008 + i * s * 0.00012, 0, Math.PI * 2);
+  ctx.fill();
+}`;
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), msg = $('msg');
+const off = document.createElement('canvas'), ox = off.getContext('2d');
+const isi = ox.fillRect.bind(ox);
+const SIKLUS = 10;
+const PREVIEW_MAX = 960;
+const MAX_RIWAYAT = 50;
+
+// Pemetaan ID kategori standar Adobe Stock (1-21)
+const ADOBE_CAT_MAP = {
+  'Animals': 1,
+  'Buildings and Architecture': 2,
+  'Business': 3, 'Business/Finance': 3,
+  'Drinks': 4,
+  'The Environment': 5, 'Nature': 5,
+  'States of Mind': 6,
+  'Food': 7,
+  'Graphic Resources': 8, 'Abstract': 8, 'Backgrounds/Textures': 8, 'Objects': 8, 'Symbols/Signs': 8,
+  'Hobbies and Leisure': 9,
+  'Industry': 10,
+  'Landscapes': 11,
+  'Lifestyle': 12,
+  'People': 13,
+  'Plants and Flowers': 14,
+  'Culture and Religion': 15,
+  'Science': 16, 'Education': 16,
+  'Social Issues': 17,
+  'Sports': 18,
+  'Technology': 19, 'Communication': 19,
+  'Transport': 20, 'Transportation': 20,
+  'Travel': 21
+};
+
+let draw = null, busy = false, stop = false, playing = true;
+let currentT = 0, lastNow = performance.now();
+let lewati = false, nomor = 0, wakeLock = null;
+const namaDipakai = new Set();
+
+function lsGet(k, fb = null) {
+  try {
+    const v = localStorage.getItem(k);
+    return v === null ? fb : v;
+  } catch (e) { return fb; }
+}
+function lsSet(k, v) {
+  try { localStorage.setItem(k, v); return true; } catch (e) { return false; }
+}
+function lsJsonGet(k, fb) {
+  try {
+    const raw = lsGet(k, null);
+    return raw ? JSON.parse(raw) : fb;
+  } catch (e) { return fb; }
+}
+
+const d = () => +$('dur').value;
+const getOutSize = () => $('size').value.split('x').map(Number);
+const getPreviewSize = () => {
+  const [ow, oh] = getOutSize();
+  if (!$('previewLow').checked) return [ow, oh];
+  const m = Math.max(ow, oh);
+  if (m <= PREVIEW_MAX) return [ow, oh];
+  const sc = PREVIEW_MAX / m;
+  return [
+    Math.max(2, Math.round((ow * sc) / 2) * 2),
+    Math.max(2, Math.round((oh * sc) / 2) * 2)
+  ];
+};
+const getTargetMbps = (w, h, fps) => {
+  const sel = +$('bitrate').value;
+  if (sel > 0) return sel;
+  const big = w * h > 2100000;
+  return (big ? 45 : 40) * (fps > 30 ? 1.5 : 1);
+};
+const sanitizeName = s => s
+  .trim()
+  .replace(/[\\/:*?"<>|]+/g, '-')
+  .replace(/\s+/g, '-')
+  .replace(/-+/g, '-')
+  .replace(/^-|-$/g, '')
+  .slice(0, 90);
+
+// Lewati hanya panggilan fillRect penuh pertama saat latar kustom aktif
+ox.fillRect = (x, y, lw, lh) => {
+  if (lewati && x <= 0 && y <= 0 && lw >= off.width && lh >= off.height) {
+    lewati = false;
+    return;
+  }
+  isi(x, y, lw, lh);
+};
+
+function frame(tSec) {
+  if (!draw) return;
+  if (off.width !== cv.width || off.height !== cv.height) {
+    off.width = cv.width;
+    off.height = cv.height;
+  }
+  const bg = $('bg').value;
+  const hue = +$('hue').value;
+  const sat = +$('sat').value;
+  const spd = +$('spd').value;
+  const dur = d();
+  const cycleD = $('loopMode').value === 'dur' ? dur : SIKLUS;
+  const tEff = (((tSec * spd) % cycleD) + cycleD) % cycleD;
+
+  ox.setTransform(1, 0, 0, 1, 0, 0);
+  ox.clearRect(0, 0, off.width, off.height);
+  lewati = !!bg;
+  ox.save();
+  try {
+    draw(ox, tEff, cv.width, cv.height, cycleD);
+  } finally {
+    ox.restore();
+  }
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (bg) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  ctx.filter = (hue || sat !== 100) ? `hue-rotate(${hue}deg) saturate(${sat}%)` : 'none';
+  ctx.drawImage(off, 0, 0);
+  ctx.filter = 'none';
+}
+
+function updateCsvInfo() {
+  const fmt = $('csvFmt').value;
+  if (fmt === 'adobe') {
+    $('csvInfo').textContent = 'Kolom Adobe Stock: Filename, Title, Keywords, Category (ID 1–21), Releases. Pastikan ID kategori sesuai portal kontributor Adobe Stock sebelum upload.';
+  } else {
+    $('csvInfo').textContent = 'Kolom Shutterstock: Filename, Description, Keywords, Categories, Editorial, Mature content. Semua klip tersimpan di log CSV walau file dihapus dari memori.';
+  }
+}
+
+function updateUIInfo() {
+  const [ow, oh] = getOutSize();
+  const [pw, ph] = getPreviewSize();
+  const fps = +$('fps').value;
+  const dur = d();
+  const spd = +$('spd').value;
+  const mbps = getTargetMbps(ow, oh, fps);
+  const estMb = (mbps * dur) / 8;
+
+  $('hueVal').textContent = $('hue').value + '°';
+  $('satVal').textContent = $('sat').value + '%';
+  $('resBadge').textContent = `Preview: ${pw}×${ph} | Output: ${ow}×${oh}`;
+
+  const est = $('estInfo');
+  est.textContent = '';
+  est.append(
+    document.createTextNode('Target: '),
+    Object.assign(document.createElement('strong'), { textContent: `${mbps.toFixed(0)} Mbps` }),
+    document.createTextNode(' • Estimasi file: '),
+    Object.assign(document.createElement('strong'), { textContent: `~${estMb.toFixed(0)} MB` }),
+    document.createTextNode(` (${ow}×${oh}, ${fps} FPS, ${dur} dtk).`)
+  );
+
+  const mode = $('loopMode').value;
+  const totalCycle = dur * spd;
+  const rem = Math.abs(totalCycle % SIKLUS);
+  const isMismatch = mode === 'siklus' && rem > 1e-6 && Math.abs(rem - SIKLUS) > 1e-6;
+
+  if (isMismatch) {
+    $('loopBadge').textContent = 'Loop tidak pas (10 dtk)';
+    $('loopBadge').className = 'pill warn';
+    $('loopWarn').hidden = false;
+    $('loopWarn').textContent = `⚠️ Loop tidak menyambung mulus! (${dur} dtk × ${spd}x = ${totalCycle} dtk, bukan kelipatan ${SIKLUS} dtk). Ubah Mode Loop ke "Ikuti durasi" atau pakai durasi 10/20/30 dtk.`;
+  } else {
+    $('loopBadge').textContent = mode === 'dur' ? `Loop mulus (${dur} dtk)` : `Loop mulus (siklus ${SIKLUS} dtk)`;
+    $('loopBadge').className = 'pill ok';
+    $('loopWarn').hidden = true;
+  }
+
+  const bg = $('bg').value;
+  if (bg === '#00b140' || bg === '#0047bb') {
+    $('bgNote').hidden = false;
+    $('bgNote').textContent = 'Tip chroma key: Untuk animasi dengan glow/cahaya transparan, latar Hitam (#000000) dengan blending mode Screen/Add di editor biasanya lebih bersih dibanding green/blue screen.';
+  } else if (bg === '#000000') {
+    $('bgNote').hidden = false;
+    $('bgNote').textContent = 'Tip latar Hitam: Editor video dapat memakai mode Screen atau Add untuk menghilangkan latar hitam tanpa pinggiran warna.';
+  } else {
+    $('bgNote').hidden = true;
+  }
+
+  const lines = $('code').value.split('\n').length;
+  $('codeStats').textContent = `${lines} baris • ${$('code').value.length} karakter`;
+  updateTimeRead();
+  updateCsvInfo();
+}
+
+function updateTimeRead() {
+  const dur = d();
+  $('scrub').value = Math.round((currentT / dur) * 1000);
+  $('timeRead').textContent = `${currentT.toFixed(2)} / ${dur.toFixed(2)} dtk`;
+}
+
+function applySize(fullRes = false) {
+  const [tw, th] = fullRes ? getOutSize() : getPreviewSize();
+  if (cv.width !== tw || cv.height !== th) {
+    cv.width = tw;
+    cv.height = th;
+  }
+}
+
+function apply(opts = {}) {
+  const { resetTime = false, fullRes = false, silent = false } = opts;
+  try {
+    draw = new Function('ctx', 't', 'w', 'h', 'd', $('code').value);
+    applySize(fullRes);
+    const dur = d();
+    currentT = resetTime ? 0 : (currentT % dur);
+    frame(currentT);
+    lastNow = performance.now();
+    updateUIInfo();
+    if (!silent && !busy) msg.textContent = '';
+    return true;
+  } catch (e) {
+    draw = null;
+    msg.textContent = 'Kode bermasalah: ' + e.message;
+    return false;
+  }
+}
+
+function loop(now) {
+  const dt = Math.max(0, Math.min(0.1, (now - lastNow) / 1000));
+  lastNow = now;
+  if (draw && !busy && playing) {
+    currentT = (currentT + dt) % d();
+    try {
+      frame(currentT);
+      updateTimeRead();
+    } catch (e) {
+      draw = null;
+      msg.textContent = 'Kode bermasalah: ' + e.message;
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('load', () => {
+  if (window._muxerErr || !window.Mp4Muxer) {
+    $('muxerWarn').hidden = false;
+  }
+});
+
+// Konfigurasi H.264 otomatis dengan Level sesuai resolusi/bitrate + fallback CBR->VBR & HW->SW
+async function pickEncoderConfig(width, height, fps, targetMbps, preferredMode) {
+  const rate = Math.round(targetMbps * 1e6);
+  const big = width * height > 2100000;
+  let levels;
+  if (big) {
+    levels = fps > 30 ? ['34'] : (rate > 62e6 ? ['34', '33'] : ['33', '34']);
+  } else {
+    if (rate > 50e6) levels = ['32', '33', '2a'];
+    else if (fps > 30) levels = ['2a', '32'];
+    else if (rate > 25e6) levels = ['29', '2a', '32'];
+    else levels = ['28', '29', '2a'];
+  }
+
+  const modes = preferredMode === 'constant' ? ['constant', 'variable'] : ['variable'];
+  const hwOpts = ['no-preference', 'prefer-software'];
+  const profiles = ['6400', '4d00', '4200']; // High, Main, Baseline
+
+  for (const bitrateMode of modes) {
+    for (const hardwareAcceleration of hwOpts) {
+      for (const profile of profiles) {
+        for (const level of levels) {
+          const codec = 'avc1.' + profile + level;
+          const c = { codec, width, height, framerate: fps, bitrate: rate, bitrateMode, hardwareAcceleration };
+          try {
+            const sup = await VideoEncoder.isConfigSupported(c);
+            if (sup.supported) {
+              const cfg = sup.config ? { ...c, ...sup.config } : c;
+              return {
+                config: cfg,
+                chosenMode: cfg.bitrateMode || bitrateMode,
+                chosenHw: cfg.hardwareAcceleration || hardwareAcceleration,
+                codec: cfg.codec || codec
+              };
+            }
+          } catch (e) {}
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function getControlsToDisable() {
+  return document.querySelectorAll('input,select,textarea,button:not(#batal)');
+}
+
+async function render(fromQueue = false) {
+  if (!apply({ resetTime: false, fullRes: true, silent: true })) return false;
+  if (!window.VideoEncoder) {
+    applySize(false);
+    if (draw) frame(currentT);
+    msg.textContent = 'Browser ini belum mendukung WebCodecs VideoEncoder. Gunakan Chrome atau Edge versi terbaru.';
+    return false;
+  }
+  if (!window.Mp4Muxer) {
+    applySize(false);
+    if (draw) frame(currentT);
+    $('muxerWarn').hidden = false;
+    msg.textContent = 'Library mp4-muxer belum termuat. Cek koneksi internet dan muat ulang halaman.';
+    return false;
+  }
+
+  const [width, height] = getOutSize();
+  const fps = +$('fps').value;
+  const dur = d();
+  const total = Math.round(dur * fps);
+  const targetMbps = getTargetMbps(width, height, fps);
+  const prefMode = $('bitrateMode').value;
+
+  const picked = await pickEncoderConfig(width, height, fps, targetMbps, prefMode);
+  if (!picked) {
+    applySize(false);
+    if (draw) frame(currentT);
+    msg.textContent = `Perangkat ini tidak mendukung ${width}×${height} @ ${fps} FPS (${targetMbps} Mbps). Coba turunkan bitrate ke 20–40 Mbps, pilih VBR, atau pakai 30 FPS / 1080p.`;
+    return false;
+  }
+
+  busy = true;
+  stop = false;
+  let ok = false;
+  let enc = null, fail = null;
+  const controls = getControlsToDisable();
+  $('bar').hidden = false;
+  $('bar').value = 0;
+  $('batal').hidden = false;
+  controls.forEach(el => { el.disabled = true; });
+
+  try {
+    if (navigator.wakeLock && navigator.wakeLock.request) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch (e) { wakeLock = null; }
+
+  const tStart = performance.now();
+  let lastProgress = 0;
+
+  try {
+    applySize(true);
+    const muxer = new Mp4Muxer.Muxer({
+      target: new Mp4Muxer.ArrayBufferTarget(),
+      video: { codec: 'avc', width, height, frameRate: fps },
+      fastStart: 'in-memory'
+    });
+    enc = new VideoEncoder({
+      output: (c, m) => muxer.addVideoChunk(c, m),
+      error: e => { fail = e; }
+    });
+    enc.configure(picked.config);
+
+    for (let i = 0; i < total; i++) {
+      if (stop) throw new Error('dibatalkan');
+      if (fail) throw fail;
+      frame(i / fps);
+      const vf = new VideoFrame(cv, {
+        timestamp: Math.round((i * 1e6) / fps),
+        duration: Math.round(1e6 / fps)
+      });
+      enc.encode(vf, { keyFrame: i % (fps * 2) === 0 });
+      vf.close();
+
+      while (enc.encodeQueueSize > 4 && !fail && !stop) {
+        await new Promise(r => setTimeout(r, 5));
+      }
+      if (stop) throw new Error('dibatalkan');
+
+      const now = performance.now();
+      if (now - lastProgress >= 150 || i === total - 1) {
+        lastProgress = now;
+        const pct = (i + 1) / total;
+        const elapsed = (now - tStart) / 1000;
+        const speedFps = elapsed > 0 ? (i + 1) / elapsed : 0;
+        const eta = speedFps > 0 ? Math.max(0, Math.round((total - i - 1) / speedFps)) : 0;
+        $('bar').value = pct;
+        msg.textContent = `Merender ${Math.round(pct * 100)}% • Frame ${i + 1}/${total} • Sisa ~${eta} dtk (${picked.chosenMode.toUpperCase()} ${targetMbps} Mbps)`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+
+    await enc.flush();
+    if (fail) throw fail;
+    muxer.finalize();
+
+    const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+    msg.textContent = tambahHasil(blob, width, height, fps, dur, targetMbps, picked);
+    ok = true;
+  } catch (e) {
+    msg.textContent = stop
+      ? 'Render dibatalkan.'
+      : `Render gagal: ${e.message}. Coba mode VBR, bitrate lebih rendah, atau ukuran 1080p.`;
+  } finally {
+    try { if (enc && enc.state !== 'closed') enc.close(); } catch (e) {}
+    if (wakeLock) {
+      try { await wakeLock.release(); } catch (e) {}
+      wakeLock = null;
+    }
+    controls.forEach(el => { el.disabled = false; });
+    $('bar').hidden = true;
+    $('batal').hidden = true;
+    busy = false;
+    applySize(false);
+    if (draw) {
+      try { frame(currentT); } catch (e) {}
+    }
+    lastNow = performance.now();
+    updateUIInfo();
+  }
+  return ok;
+}
+
+// Log CSV Metadata Microstock
+let hasilMeta = lsJsonGet('hasil_meta_v2', []);
+if (!Array.isArray(hasilMeta)) hasilMeta = [];
+hasilMeta.forEach(m => { if (m && m.filename) namaDipakai.add(String(m.filename).toLowerCase()); });
+
+function saveMetaLog() {
+  lsSet('hasil_meta_v2', JSON.stringify(hasilMeta));
+  $('unduhCsv').textContent = `Unduh CSV (${hasilMeta.length})`;
+}
+function csvEsc(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function buildCsv(fmt) {
+  if (fmt === 'adobe') {
+    const head = ['Filename', 'Title', 'Keywords', 'Category', 'Releases'];
+    const rows = hasilMeta.map(m => [
+      m.filename,
+      m.title || m.description,
+      m.keywords,
+      ADOBE_CAT_MAP[m.category] || '',
+      ''
+    ].map(csvEsc).join(','));
+    return [head.join(','), ...rows].join('\r\n');
+  }
+  const head = ['Filename', 'Description', 'Keywords', 'Categories', 'Editorial', 'Mature content'];
+  const rows = hasilMeta.map(m => [
+    m.filename,
+    m.description || m.title,
+    m.keywords,
+    m.category || 'Abstract',
+    'no',
+    'no'
+  ].map(csvEsc).join(','));
+  return [head.join(','), ...rows].join('\r\n');
+}
+$('csvFmt').addEventListener('change', updateCsvInfo);
+$('unduhCsv').onclick = () => {
+  if (!hasilMeta.length) { msg.textContent = 'Log CSV masih kosong. Render video dulu.'; return; }
+  const fmt = $('csvFmt').value;
+  const csv = buildCsv(fmt);
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `metadata-${fmt}-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  msg.textContent = `CSV metadata (${fmt}, ${hasilMeta.length} baris) diunduh.`;
+};
+$('resetCsv').onclick = () => {
+  if (!hasilMeta.length) return;
+  if (!confirm('Hapus semua catatan log CSV metadata?')) return;
+  hasilMeta = [];
+  namaDipakai.clear();
+  saveMetaLog();
+  msg.textContent = 'Log CSV dibersihkan.';
+};
+saveMetaLog();
+
+function tambahHasil(blob, width, height, fps, dur, targetMbps, picked) {
+  ++nomor;
+  const rawJudul = $('judul').value.trim();
+  const dasar = sanitizeName(rawJudul) || 'motion-' + Date.now();
+  let name = dasar + '.mp4';
+  for (let n = 2; namaDipakai.has(name.toLowerCase()); n++) name = `${dasar}-${n}.mp4`;
+  namaDipakai.add(name.toLowerCase());
+
+  const mb = blob.size / 1048576;
+  const actualMbps = (blob.size * 8) / (dur * 1e6);
+  const lolos = dur >= 5 && dur <= 60 && Math.min(width, height) >= 1080 && mb < 3900;
+  const autoFree = $('autoSave').checked;
+
+  hasilMeta.push({
+    filename: name,
+    title: rawJudul || dasar.replace(/-/g, ' '),
+    description: $('deskripsi').value.trim() || rawJudul || dasar.replace(/-/g, ' '),
+    keywords: $('keywords').value.trim(),
+    category: $('kategori').value.trim() || 'Technology',
+    res: `${width}x${height}`,
+    fps,
+    dur,
+    mb: Number(mb.toFixed(1)),
+    actualMbps: Number(actualMbps.toFixed(1))
+  });
+  saveMetaLog();
+
+  const file = new File([blob], name, { type: 'video/mp4' });
+  const blobUrl = URL.createObjectURL(file);
+  let diunduh = false;
+  let freed = false;
+
+  const kartu = document.createElement('div');
+  kartu.className = 'result-card';
+
+  const info = document.createElement('p');
+  info.className = 'result-meta';
+  const titleEl = document.createElement('strong');
+  titleEl.textContent = `#${nomor} ${name}`;
+  const mbpsEl = document.createElement('strong');
+  mbpsEl.textContent = `${actualMbps.toFixed(1)} Mbps`;
+  info.append(
+    titleEl,
+    document.createElement('br'),
+    document.createTextNode(`${width}×${height} • ${fps} FPS • ${dur} dtk • ${mb.toFixed(1)} MB • Aktual `),
+    mbpsEl,
+    document.createTextNode(` (target ${targetMbps} Mbps, ${picked.chosenMode.toUpperCase()}, ${picked.codec})`)
+  );
+
+  const sub = document.createElement('p');
+  sub.className = 'result-sub ' + (lolos ? 'ok' : 'warn');
+  sub.textContent = lolos
+    ? '✓ Memenuhi resolusi (≥1080p), durasi (5–60 dtk), dan batas ukuran file microstock.'
+    : '⚠ Belum memenuhi syarat stock standar (cek resolusi minimal 1080p atau durasi 5–60 dtk).';
+
+  const vid = document.createElement('video');
+  vid.controls = true;
+  vid.loop = true;
+  vid.muted = true;
+  vid.playsInline = true;
+  vid.preload = 'metadata';
+  vid.src = blobUrl;
+
+  const a = document.createElement('a');
+  a.className = 'btn';
+  a.download = name;
+  a.href = blobUrl;
+  a.textContent = `Unduh ${name}`;
+  a.onclick = () => { diunduh = true; };
+
+  kartu.append(info, sub, vid, a);
+
+  const btnRow = document.createElement('div');
+  btnRow.className = 'row wrap';
+  btnRow.style.margin = '4px 0 0';
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    const b = document.createElement('button');
+    b.className = 'small';
+    b.type = 'button';
+    b.textContent = 'Bagikan / Simpan';
+    b.onclick = () => navigator.share({ files: [file] }).then(() => { diunduh = true; }).catch(() => {});
+    btnRow.append(b);
+  }
+
+  const x = document.createElement('button');
+  x.className = 'small danger';
+  x.type = 'button';
+  x.textContent = 'Hapus dari daftar';
+  x.onclick = () => {
+    if (!diunduh && !freed && !x.dataset.yakin) {
+      x.dataset.yakin = '1';
+      x.textContent = 'Belum diunduh — klik lagi untuk hapus';
+      return;
+    }
+    if (!freed) {
+      vid.pause();
+      vid.removeAttribute('src');
+      vid.load();
+      URL.revokeObjectURL(blobUrl);
+      freed = true;
+    }
+    kartu.remove();
+  };
+  btnRow.append(x);
+  kartu.append(btnRow);
+
+  $('hasil').prepend(kartu);
+
+  if (autoFree) {
+    a.click();
+    diunduh = true;
+    setTimeout(() => {
+      if (!freed) {
+        vid.pause();
+        vid.removeAttribute('src');
+        vid.load();
+        URL.revokeObjectURL(blobUrl);
+        freed = true;
+        vid.remove();
+        a.remove();
+        const freedNote = document.createElement('div');
+        freedNote.className = 'note ok';
+        freedNote.textContent = '✓ Diunduh otomatis & memori RAM telah dibebaskan. Metadata tetap tersimpan di Log CSV.';
+        kartu.insertBefore(freedNote, btnRow);
+      }
+    }, 1800);
+  }
+
+  return `Selesai #${nomor}: ${width}×${height}, ${fps} FPS, ${dur} dtk, ${mb.toFixed(1)} MB (${actualMbps.toFixed(1)} Mbps aktual, ${picked.chosenMode.toUpperCase()}).`;
+}
+
+// Kode & Kontrol Preview
+const savedCode = lsGet('kode', null);
+$('code').value = savedCode || contoh;
+$('code').oninput = () => {
+  lsSet('kode', $('code').value);
+  $('codeStats').textContent = `${$('code').value.split('\n').length} baris • ${$('code').value.length} karakter`;
+};
+
+$('code').addEventListener('keydown', e => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const ta = e.target;
+    const st = ta.selectionStart, en = ta.selectionEnd;
+    ta.value = ta.value.slice(0, st) + '  ' + ta.value.slice(en);
+    ta.selectionStart = ta.selectionEnd = st + 2;
+    ta.oninput();
+  }
+});
+
+const liveDraw = () => {
+  updateUIInfo();
+  if (!busy && draw) {
+    applySize(false);
+    try { frame(currentT); } catch (e) { draw = null; msg.textContent = 'Kode bermasalah: ' + e.message; }
+  }
+};
+['hue', 'sat', 'spd', 'bg', 'loopMode'].forEach(id => $(id).addEventListener('input', liveDraw));
+['dur', 'size', 'fps', 'bitrate', 'bitrateMode', 'previewLow'].forEach(id => $(id).addEventListener('change', () => {
+  currentT = currentT % d();
+  liveDraw();
+}));
+
+$('playPause').onclick = () => {
+  playing = !playing;
+  $('playPause').textContent = playing ? '⏸ Jeda' : '▶ Putar';
+  lastNow = performance.now();
+};
+$('scrub').addEventListener('input', () => {
+  playing = false;
+  $('playPause').textContent = '▶ Putar';
+  currentT = (+$('scrub').value / 1000) * d();
+  updateTimeRead();
+  if (draw && !busy) frame(currentT);
+});
+$('jumpStart').onclick = () => {
+  playing = false;
+  $('playPause').textContent = '▶ Putar';
+  currentT = 0;
+  updateTimeRead();
+  if (draw && !busy) frame(currentT);
+};
+$('jumpEnd').onclick = () => {
+  playing = false;
+  $('playPause').textContent = '▶ Putar';
+  currentT = d() * 0.99;
+  updateTimeRead();
+  if (draw && !busy) frame(currentT);
+};
+
+function variasi(hue, spd, sat) {
+  $('hue').value = hue;
+  $('spd').value = spd;
+  $('sat').value = sat;
+  liveDraw();
+}
+$('acak').onclick = () => variasi(30 + Math.floor(Math.random() * 300), Math.random() < 0.7 ? 1 : 2, 80 + Math.floor(Math.random() * 61));
+$('asli').onclick = () => variasi(0, 1, 100);
+
+$('run').onclick = () => { catat(); apply({ resetTime: false, fullRes: false }); };
+$('reset').onclick = () => {
+  catat();
+  $('code').value = contoh;
+  $('code').oninput();
+  apply({ resetTime: true, fullRes: false });
+  msg.textContent = 'Contoh kode dimuat.';
+};
+$('salin').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('code').value);
+    msg.textContent = 'Kode disalin ke clipboard.';
+  } catch (e) {
+    $('code').select();
+    document.execCommand('copy');
+    msg.textContent = 'Kode disalin.';
+  }
+};
+$('render').onclick = () => { catat(); render(false); };
+$('batal').onclick = () => { stop = true; msg.textContent = 'Membatalkan render...'; };
+
+// Antrean Render (tersimpan di localStorage)
+const jobIds = ['code', 'hue', 'sat', 'spd', 'bg', 'size', 'dur', 'fps', 'bitrate', 'bitrateMode', 'loopMode', 'judul', 'kategori', 'deskripsi', 'keywords'];
+const ambil = () => Object.fromEntries(jobIds.map(i => [i, $(i).value]));
+const pasang = o => jobIds.forEach(i => { if (o && o[i] !== undefined) $(i).value = o[i]; });
+
+let antrean = lsJsonGet('antrean_v2', []);
+if (!Array.isArray(antrean)) antrean = [];
+
+function simpanAntrean() {
+  lsSet('antrean_v2', JSON.stringify(antrean));
+}
+function hitung() {
+  $('jalan').textContent = `Render antrean (${antrean.length})`;
+  $('kosong').hidden = !antrean.length;
+  $('daftar').replaceChildren(...antrean.map((o, i) => {
+    const row = document.createElement('div');
+    row.className = 'queue-item';
+    const labelTxt = document.createElement('span');
+    const br = o.bitrate && +o.bitrate > 0 ? `${o.bitrate}M` : 'Auto';
+    labelTxt.textContent = `${i + 1}. ${o.size} • ${o.fps}fps • ${o.dur}s • ${br} — ${o.judul || o.code.replace(/\s+/g, ' ').slice(0, 28)}`;
+    const x = document.createElement('button');
+    x.className = 'auto small danger';
+    x.type = 'button';
+    x.textContent = 'Hapus';
+    x.onclick = () => { antrean.splice(i, 1); simpanAntrean(); hitung(); };
+    row.append(labelTxt, x);
+    return row;
+  }));
+}
+$('kosong').onclick = () => {
+  antrean.length = 0;
+  simpanAntrean();
+  hitung();
+  msg.textContent = 'Antrean dikosongkan.';
+};
+$('antre').onclick = () => {
+  if (!apply({ resetTime: false, fullRes: false })) return;
+  const job = ambil();
+  if (antrean.some(o => JSON.stringify(o) === JSON.stringify(job))) {
+    msg.textContent = 'Video yang sama persis sudah ada di antrean.';
+    return;
+  }
+  antrean.push(job);
+  simpanAntrean();
+  hitung();
+  msg.textContent = `Masuk antrean (#${antrean.length}). Ubah kode atau metadata untuk klip berikutnya.`;
+};
+$('jalan').onclick = async () => {
+  if (!antrean.length) { msg.textContent = 'Antrean masih kosong.'; return; }
+  const semula = ambil();
+  let gagal = '';
+  let selesaiCount = 0;
+  while (antrean.length) {
+    pasang(antrean[0]);
+    updateUIInfo();
+    if (!await render(true)) {
+      gagal = msg.textContent;
+      break;
+    }
+    antrean.shift();
+    simpanAntrean();
+    hitung();
+    selesaiCount++;
+  }
+  pasang(semula);
+  apply({ resetTime: false, fullRes: false, silent: true });
+  msg.textContent = gagal || `Semua antrean selesai (${selesaiCount} video dirender).`;
+};
+hitung();
+
+// Koleksi & Riwayat (kompatibel penuh dengan key localStorage versi lama)
+let koleksi = lsJsonGet('koleksi', []);
+if (!Array.isArray(koleksi)) koleksi = [];
+let riwayat = lsJsonGet('riwayat', []);
+if (!Array.isArray(riwayat)) riwayat = [];
+
+function tampilKoleksi() {
+  $('kol').replaceChildren(
+    new Option(koleksi.length ? `Pilih kode tersimpan (${koleksi.length})` : 'Belum ada koleksi', ''),
+    ...koleksi.map(x => new Option(x.nama, x.nama))
+  );
+}
+function tulisKoleksi(pesan) {
+  msg.textContent = lsSet('koleksi', JSON.stringify(koleksi))
+    ? pesan
+    : 'Koleksi tidak bisa disimpan di browser ini.';
+  tampilKoleksi();
+}
+function tampilRiwayat() {
+  $('hist').replaceChildren(
+    new Option(riwayat.length ? `Pilih kode lama (${riwayat.length})` : 'Belum ada riwayat', ''),
+    ...riwayat.map((x, i) => new Option(`${x.waktu} - ${x.kode.replace(/\s+/g, ' ').slice(0, 38)}`, i))
+  );
+}
+function catat() {
+  const kode = $('code').value;
+  if (!kode.trim() || kode === contoh) return;
+  const waktu = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+  riwayat = [{ kode, waktu }, ...riwayat.filter(x => x.kode !== kode)].slice(0, MAX_RIWAYAT);
+  if (!lsSet('riwayat', JSON.stringify(riwayat))) {
+    msg.textContent = 'Riwayat tidak bisa disimpan di browser ini.';
+  }
+  tampilRiwayat();
+}
+
+const muat = kode => {
+  catat();
+  $('code').value = kode;
+  $('code').oninput();
+  variasi(0, 1, 100);
+  apply({ resetTime: true, fullRes: false });
+};
+
+$('simpan').onclick = () => {
+  const nama = $('nama').value.trim();
+  if (!nama) { msg.textContent = 'Isi nama kode dulu.'; return; }
+  koleksi = [{ nama, kode: $('code').value }, ...koleksi.filter(x => x.nama !== nama)];
+  tulisKoleksi(`"${nama}" tersimpan di koleksi.`);
+  $('kol').value = nama;
+};
+$('hapus').onclick = () => {
+  if (!$('kol').value) { msg.textContent = 'Pilih dulu kode yang mau dihapus.'; return; }
+  const nm = $('kol').value;
+  koleksi = koleksi.filter(x => x.nama !== nm);
+  tulisKoleksi(`"${nm}" dihapus dari koleksi.`);
+};
+$('kol').onchange = () => {
+  const x = koleksi.find(k => k.nama === $('kol').value);
+  if (x) { $('nama').value = x.nama; muat(x.kode); }
+};
+$('hapusHist').onclick = () => {
+  if ($('hist').value === '') { msg.textContent = 'Pilih dulu riwayat yang mau dihapus.'; return; }
+  riwayat.splice(+$('hist').value, 1);
+  lsSet('riwayat', JSON.stringify(riwayat));
+  tampilRiwayat();
+  msg.textContent = 'Riwayat dihapus.';
+};
+$('hist').onchange = () => {
+  const x = riwayat[$('hist').value];
+  if (!x) return;
+  catat();
+  $('code').value = x.kode;
+  $('code').oninput();
+  apply({ resetTime: true, fullRes: false });
+  tampilRiwayat();
+  $('hist').value = riwayat.findIndex(y => y.kode === x.kode);
+};
+$('code').onchange = catat;
+$('code').addEventListener('paste', () => { catat(); setTimeout(catat, 0); });
+
+// Backup Ekspor / Impor JSON
+$('eksporJson').onclick = () => {
+  const payload = {
+    app: 'KeizoStockMotionStudio',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    koleksi,
+    riwayat,
+    hasilMeta
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `keizo-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  msg.textContent = `Backup diekspor (${koleksi.length} koleksi, ${riwayat.length} riwayat).`;
+};
+$('imporJsonBtn').onclick = () => $('imporJson').click();
+$('imporJson').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    let addK = 0, addR = 0;
+    const impK = Array.isArray(data) ? data : (Array.isArray(data.koleksi) ? data.koleksi : []);
+    const impR = Array.isArray(data.riwayat) ? data.riwayat : [];
+    for (const item of [...impK].reverse()) {
+      if (item && typeof item.nama === 'string' && typeof item.kode === 'string') {
+        const exists = koleksi.some(x => x.nama === item.nama);
+        koleksi = [{ nama: item.nama, kode: item.kode }, ...koleksi.filter(x => x.nama !== item.nama)];
+        if (!exists) addK++;
+      }
+    }
+    for (const item of [...impR].reverse()) {
+      if (item && typeof item.kode === 'string') {
+        const exists = riwayat.some(x => x.kode === item.kode);
+        riwayat = [{ kode: item.kode, waktu: item.waktu || '-' }, ...riwayat.filter(x => x.kode !== item.kode)].slice(0, MAX_RIWAYAT);
+        if (!exists) addR++;
+      }
+    }
+    lsSet('koleksi', JSON.stringify(koleksi));
+    lsSet('riwayat', JSON.stringify(riwayat));
+    tampilKoleksi();
+    tampilRiwayat();
+    msg.textContent = `Backup diimpor: +${addK} koleksi baru, +${addR} riwayat baru.`;
+  } catch (err) {
+    msg.textContent = 'File JSON tidak valid: ' + err.message;
+  }
+};
+
+tampilKoleksi();
+tampilRiwayat();
+catat();
+apply({ resetTime: true, fullRes: false });
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
