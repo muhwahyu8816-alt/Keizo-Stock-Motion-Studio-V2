@@ -201,9 +201,89 @@ progress{width:100%;height:12px;accent-color:var(--acc2);margin:10px 0 6px}
 .code-meta{font-size:.73rem;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:4px}
 code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#dcd7ff}
 [hidden]{display:none!important}
+
+/* === Keizo Activation Gate === */
+#kz-gate{
+  position:fixed;inset:0;z-index:999999;
+  background:radial-gradient(ellipse 70% 40% at 0% 0%,rgba(140,100,255,.32),transparent),
+             radial-gradient(ellipse 70% 40% at 100% 0%,rgba(0,205,225,.22),transparent),
+             #0a0912;
+  display:flex;align-items:center;justify-content:center;padding:18px;
+}
+#kz-gate.kz-hidden{display:none!important}
+.kz-box{
+  width:100%;max-width:420px;
+  background:rgba(23,21,38,.96);
+  border:1px solid #383354;
+  border-radius:16px;
+  padding:24px 20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6), 0 0 36px rgba(157,139,255,.18);
+  text-align:center;
+}
+.kz-box h1{font-size:1.75rem;margin:0 0 4px;text-shadow:0 0 18px #9d8bff;letter-spacing:.06em;color:#f1effc}
+.kz-sub{margin:0 0 18px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#4fd8e6}
+.kz-desc{font-size:.82rem;color:#aaa6c6;line-height:1.45;margin:0 0 16px}
+.kz-input-wrap{text-align:left;margin-bottom:14px}
+.kz-input-wrap label{display:block;font-size:.75rem;color:#aaa6c6;margin-bottom:5px;letter-spacing:.04em}
+.kz-input-wrap input{
+  width:100%;padding:11px 12px;border-radius:10px;
+  border:1px solid #383354;background:rgba(10,9,18,.95);
+  color:#f1effc;font:600 .95rem ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.08em;text-transform:uppercase;text-align:center;
+  box-sizing:border-box;
+}
+.kz-input-wrap input:focus{outline:2px solid rgba(79,216,230,.55);border-color:#4fd8e6}
+.kz-btn{
+  width:100%;padding:11px 14px;border:0;border-radius:10px;cursor:pointer;
+  background:linear-gradient(90deg,#9d8bff,#4fd8e6);
+  color:#0a0912;font-weight:700;font-size:.92rem;letter-spacing:.03em;
+  transition:filter .15s;
+}
+.kz-btn:hover{filter:brightness(1.08)}
+.kz-btn:disabled{opacity:.6;cursor:not-allowed}
+.kz-msg{margin:12px 0 0;min-height:1.2em;font-size:.8rem;line-height:1.4;color:#fb7185}
+.kz-msg.ok{color:#2dd4bf}
+.kz-dev{
+  margin-top:16px;padding-top:12px;border-top:1px solid rgba(56,51,84,.7);
+  font-size:.72rem;color:#8e88ad;display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.kz-dev code{color:#dcd7ff;font-size:.72rem;background:rgba(157,139,255,.12);padding:2px 6px;border-radius:5px}
+.kz-lock-btn{
+  margin-top:10px;padding:6px 10px;font-size:.76rem;
+  background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.35);
+  color:#fda4af;border-radius:8px;cursor:pointer;width:auto;
+}
+#kz-status-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-size:.74rem;color:#aaa6c6;margin:-6px 0 12px;padding:6px 10px;
+  border-radius:8px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.28);
+}
+#kz-status-bar code{color:#5eead4}
+
 </style>
 </head>
 <body>
+
+<div id="kz-gate" role="dialog" aria-modal="true" aria-labelledby="kz-title">
+  <div class="kz-box">
+    <h1 id="kz-title">Ҝ  乇  |  乙  ㄖ</h1>
+    <p class="kz-sub">Stock Motion Studio v2 • Aktivasi</p>
+    <p class="kz-desc">Masukkan <strong>Kode Aktivasi</strong> unik Anda untuk membuka studio. Setiap kode dikunci ke <strong>1 perangkat (device)</strong>.</p>
+    <form id="kz-form" autocomplete="off">
+      <div class="kz-input-wrap">
+        <label for="kz-code">Kode Aktivasi</label>
+        <input id="kz-code" type="text" placeholder="KEIZO-XXXX-XXXX-XXXX" spellcheck="false" required>
+      </div>
+      <button id="kz-submit" class="kz-btn" type="submit">Aktifkan &amp; Buka Studio</button>
+    </form>
+    <p id="kz-msg" class="kz-msg" role="alert"></p>
+    <div class="kz-dev">
+      <span>Device ID:</span>
+      <code id="kz-dev-id">memuat...</code>
+    </div>
+  </div>
+</div>
+
 <main>
 <header>
   <h1>Ҝ  乇  |  乙  ㄖ</h1>
@@ -1356,5 +1436,148 @@ catat();
 apply({ resetTime: true, fullRes: false });
 requestAnimationFrame(loop);
 </script>
+
+<script>
+(function(){
+  var SERVER_URL = "https://script.google.com/macros/s/AKfycbx1und9CDUMQ8QAkMD98JOt_ZNx1e6yoEU7RENA5VaRT8td7yYtdVBFkBEqxVN8WyTYLQ/exec";
+  var SALT = "KeizoMotionStudioV2_Salt_2026!";
+  var VALID_HASHES = ["c08e50f91548f2dab7d9a019c1247108b96b446fe0a154ffbc7234158274beda", "1d6ef123a2f879c6f124d2a3f11210721799fb25088fba406f12287e28205ff2", "73a5cfd8a27f92f10fd4758e704da0db5808f8c0e14f3e7f669bb57d3dad856b", "27abcb367584361e2a20c275accbc33719f14bf22a950dab20516219a56e77a8", "e7250b91381950204e832a055b4b2fff70005db065f3c1f2a4c30345375a1bb1", "72fa35c778ef7c5282747fd3627942ae405629aeabcca390454dd73ebdb1f69c", "3238e7dbeacf9ffe72363f429e58df29ddd8a67f181b662164c8ec35660f6cbb", "83161715920c3ccd951c78ce2a9e3c89ca773f7b957cda80450197c4008058d5", "3c9fd627b6cc555eaad95b1a0324d510dd5cabd37a9d718a8d431528ce2a109d", "2f9a28cebc92635296facba521c75867883eb781590cd679118661aa7e89d587", "a187f9fa9558cb8fc0b97224f6d8c1b7cd1320bee1eb2a971bd43fa0b8dea78c", "658b6aea22e1d0c6af9798bf34aa65d681a12d3e1d4aa837e7c711aa3215e9a2", "0fc90cbc9c503ad641e17193a93ca17bc437a3d0ae44add54be876a3ac15d519", "4050334fbba25b7bbf2b0840a823dfebad230586335a944b7618fd93dd82924b", "8c4d836953852b9b7c9c75c6dc788abbf35c83820ad00165dd4db7e45686536e", "09f8ca991addca6a31b8faa0f9dc930277b18ae97c02895772f63def7fa098c4", "5e101490cbb4d6b3957246fb0cfe7506ea48df57d4c1c6fc9a387a67dda5e60b", "a9d03e8d8281183b56069f571e4d3fe25f620853c5aeb7f6b59ba4c5a5c7ca71", "e27203fa134ba3b89c1904f5508220c6f5262e6d9a637ce3911c56372e596f2d", "e8efeb152d89a847f4f5a23e41ec2744c7617cf427c29ccb0b1612ea3620dbc6", "cbc37ae011b9746099ae00766d5cfaae7a3bc56e6956d6468d78c54844cd92e1", "f0e801d18234709e681cdcc89d71b726a2e1e1ce893e6f1667f20a6a3c2ce7f5", "89303532cb96323d95d2135fd2392e19d10b6b5b21836a56438608ec79fc5b77", "8c0d8a281109cc676edf2fd589d05c0fd9bd8864316931787518bdd6a67877c5", "a36590a5fb034d6127fc0e8f19c3405261d44ff964d11da5e00e63c6919aadbc", "a07c78eb211399bfddd92c2abe21eaa810622c77681258b57199d16177a2468d", "0c0c240f5bd780ab819a531520eec14a8e8ad6c5a4dfd9f91a110d5fe0357725", "fdd767db75089f384c448fe5f72b1bfc979057c7e7b808cfc5154036cd750400", "3b35697068d09a4b606a71400bc4a4b85543f925b5840e0f78bab10a7f85accb", "8e25490d9ac4b34b25e91030c584eac08f91d8ce74e28936d82869f7e65a5086", "ebf0e42899dc06a97c55f0a53d1c4560821371d1b46bff7c4d674720ea6cb5e6", "fd280f27f720b7fc3ee2280aa2dc4bb91b75b4fbee1716e3a65367f311590c3c", "a912530782788e5ade6f1915bda36b04a76f016e475d68c37b49a1e48dc1224b", "e29a57cd5c704f4a0e21607e476564751352403a03f0f47cf91474bc1a6f7119", "bda2b94229a2f229b8983d97bbfcef6005f5965160840be4804435b64888f6b5", "43146f47f363ceca01f2bff8475930005da690e41f23a895e7adebe8eb60a515", "d9fc950183dcefbca9f93be6d232e3bbf4d9918bb107cd347e6a7cd291d0b325", "51074503498b7e8ccac20c89eee475e32c2c9687e06e3b3de5a30c1f500c71bc", "07bc3bb9f969563257c51bc60cc622379112679e65525fd0a731d81a8a606ca6", "ba9a3fed5e2272afa6ce20b6c69ec55d011e5325080bf3b7738c015972c2360a"];
+  var LS_DEVICE = "kz_device_id_v1";
+  var LS_ACTIVE = "kz_activation_v1";
+  var LS_USED   = "kz_used_codes_v1";
+
+  function getDeviceId(){
+    var id = null;
+    try { id = localStorage.getItem(LS_DEVICE); } catch(e){}
+    if(!id){
+      var seed = [
+        navigator.userAgent || "",
+        screen.width + "x" + screen.height,
+        screen.colorDepth || 0,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+        Math.random().toString(36).slice(2,10),
+        Date.now().toString(36)
+      ].join("|");
+      var h = 2166136261;
+      for(var i=0;i<seed.length;i++){
+        h ^= seed.charCodeAt(i);
+        h += (h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24);
+      }
+      var hex = (h>>>0).toString(16).toUpperCase().padStart(8,"0");
+      var rnd = Math.random().toString(36).slice(2,6).toUpperCase();
+      id = "DEV-" + hex + "-" + rnd;
+      try { localStorage.setItem(LS_DEVICE, id); } catch(e){}
+    }
+    return id;
+  }
+
+  async function sha256(text){
+    if(window.crypto && window.crypto.subtle){
+      var buf = new TextEncoder().encode(text);
+      var digest = await window.crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+    }
+    return "";
+  }
+
+  function setMsg(txt, ok){
+    var el = document.getElementById("kz-msg");
+    if(!el) return;
+    el.textContent = txt;
+    el.className = "kz-msg" + (ok ? " ok" : "");
+  }
+
+  function maskCode(c){
+    var parts = c.split("-");
+    if(parts.length >= 4) return parts[0] + "-****-****-" + parts[parts.length-1];
+    return c.slice(0,4) + "****";
+  }
+
+  function unlockUI(codeMasked, deviceId, modeLabel){
+    var gate = document.getElementById("kz-gate");
+    if(gate) gate.classList.add("kz-hidden");
+    document.body.style.overflow = "";
+    var header = document.querySelector("main header");
+    if(header && !document.getElementById("kz-status-bar")){
+      var bar = document.createElement("div");
+      bar.id = "kz-status-bar";
+      bar.innerHTML = '<span>✓ Lisensi aktif (' + modeLabel + '): <code>' + codeMasked + '</code> • <code>' + deviceId + '</code></span>' +
+                      '<button type="button" id="kz-logout" class="kz-lock-btn" style="margin:0;padding:3px 8px;font-size:.7rem">Kunci / Logout</button>';
+      header.insertAdjacentElement("afterend", bar);
+      document.getElementById("kz-logout").onclick = function(){
+        if(!confirm("Kunci kembali studio di perangkat ini?")) return;
+        try { localStorage.removeItem(LS_ACTIVE); } catch(e){}
+        location.reload();
+      };
+    }
+  }
+
+  var deviceId = getDeviceId();
+  var devEl = document.getElementById("kz-dev-id");
+  if(devEl) devEl.textContent = deviceId;
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(LS_ACTIVE) || "null");
+    if(saved && saved.deviceId === deviceId && saved.hash){
+      unlockUI(saved.masked || "KEIZO-****", deviceId, saved.mode || "Online");
+    } else {
+      document.body.style.overflow = "hidden";
+    }
+  } catch(e){
+    document.body.style.overflow = "hidden";
+  }
+
+  var form = document.getElementById("kz-form");
+  if(form){
+    form.addEventListener("submit", async function(ev){
+      ev.preventDefault();
+      var codeInput = (document.getElementById("kz-code").value || "").trim().toUpperCase();
+      var btn = document.getElementById("kz-submit");
+      if(!codeInput){ setMsg("Masukkan kode aktivasi terlebih dahulu.", false); return; }
+      btn.disabled = true;
+      setMsg("Memverifikasi kode ke server...", true);
+
+      try {
+        var res = await fetch(SERVER_URL, {
+          method: "POST",
+          headers: {"Content-Type": "text/plain;charset=utf-8"},
+          body: JSON.stringify({ action: "activate", code: codeInput, deviceId: deviceId })
+        });
+        var data = await res.json();
+        if(data && data.ok){
+          var h = (await sha256(SALT + codeInput)) || "online";
+          try {
+            localStorage.setItem(LS_ACTIVE, JSON.stringify({
+              hash: h, masked: maskCode(codeInput), deviceId: deviceId, mode: "Online", at: Date.now()
+            }));
+          } catch(e){}
+          setMsg("Aktivasi berhasil! Membuka studio...", true);
+          setTimeout(function(){ unlockUI(maskCode(codeInput), deviceId, "Online"); }, 400);
+        } else {
+          setMsg((data && data.message) ? data.message : "Kode tidak valid atau sudah dipakai di perangkat lain.", false);
+        }
+      } catch(err){
+        setMsg("Gagal menghubungi server aktivasi: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  document.addEventListener("contextmenu", function(e){
+    if(e.target && (e.target.tagName==="TEXTAREA" || e.target.tagName==="INPUT")) return;
+    e.preventDefault();
+  }, false);
+  document.addEventListener("keydown", function(e){
+    if(e.key==="F12" ||
+       (e.ctrlKey && e.shiftKey && ["I","i","J","j","C","c"].indexOf(e.key)!==-1) ||
+       (e.ctrlKey && ["u","U","s","S"].indexOf(e.key)!==-1)){
+      e.preventDefault();
+      return false;
+    }
+  }, false);
+})();
+</script>
+
 </body>
 </html>
